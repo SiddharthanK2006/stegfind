@@ -204,9 +204,12 @@ def steghide_crack():
 
     try:
         if dictionary:
-            wordlist = '/usr/share/wordlists/rockyou.txt'
+            wordlist = 'rockyou.txt'
             if not os.path.exists(wordlist):
-                wordlist = 'test_custom_flag.txt'
+                wordlist = '/usr/share/wordlists/rockyou.txt'
+            
+            if not os.path.exists(wordlist):
+                return jsonify({'error': 'rockyou.txt wordlist not found! Please download it to use the Stegseek crack feature.'}), 400
             
             # Pass extracted_path as the 3rd positional argument to stegseek and include -f to prevent hangs
             out = run_cmd(['stegseek', '-f', path, wordlist, extracted_path], timeout=60)

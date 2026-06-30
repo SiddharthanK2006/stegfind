@@ -1,3 +1,0 @@
-Hello, this is a custom forensic upload test file.
-We have embedded a secret hash indicator: flag{user_pasted_node_triage_win}
-It also has a trailing ZIP stream simulation PK34 hidden inside.
