@@ -1,0 +1,14 @@
+# Environments
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temporary/OS files
+.DS_Store
+*.out
+*.log
