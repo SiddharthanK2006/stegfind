@@ -3,343 +3,248 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StegFind - Digital Forensics & Steganography Triage</title>
-    <!-- Google Fonts: Inter & Fira Code -->
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['Fira Code', 'monospace'],
-                    },
-                    colors: {
-                        cyber: {
-                            bg: '#080b11',
-                            card: 'rgba(15, 23, 42, 0.65)',
-                            border: 'rgba(255, 255, 255, 0.08)',
-                            primary: '#10b981', /* Emerald */
-                            secondary: '#06b6d4', /* Cyan */
-                            accent: '#3b82f6', /* Blue */
-                            purple: '#8b5cf6', /* Purple */
-                            warning: '#f59e0b', /* Amber */
-                            danger: '#ef4444', /* Red */
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>StegFind | Enterprise Forensics</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="text-gray-200 font-sans min-h-screen">
-    <!-- Top Decorative Gradient Line -->
-    <div class="h-1 w-full bg-gradient-to-r from-cyber-primary via-cyber-secondary to-cyber-purple"></div>
+<body>
 
-    <div class="container mx-auto px-4 py-6 max-w-7xl">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-6">
-            <div>
-                <div class="flex items-center gap-4">
-                    <div class="w-10 h-10 rounded-lg bg-cyber-primary/10 flex items-center justify-center border border-cyber-primary/30">
-                        <svg class="w-6 h-6 text-cyber-primary animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                    </div>
-                    <h1 class="text-2xl font-extrabold text-white tracking-tight uppercase">Steg<span class="text-cyber-primary neon-glow-primary">Find</span></h1>
-                </div>
-                <p class="text-gray-400 mt-1 text-sm">Professional Steganography Triage & Metadata Ingestion Analyzer</p>
+<!-- HEX MULTI-EDIT MODAL -->
+<div id="hex-modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span>🔧 Hex Byte Editor</span>
+            <button id="hex-modal-close" class="modal-close-btn">✕</button>
+        </div>
+        <p class="modal-desc">Edit up to 16 hex bytes at once. Enter values like <code>FF D8 FF</code> space-separated. Changes write a <strong>_patched</strong> copy of the file.</p>
+        <div class="modal-body">
+            <div class="modal-field">
+                <label>Starting Offset (decimal)</label>
+                <input type="number" id="modal-offset" value="0" min="0" class="modal-input mono">
             </div>
-            
-            <div class="flex items-center gap-4">
-                <div class="px-3 py-1.5 rounded-full bg-cyber-primary/10 border border-cyber-primary/30 text-cyber-primary text-sm font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-cyber-primary animate-ping inline-block mr-1"></span>
-                    SIMULATOR ACTIVE
-                </div>
-                <button onclick="location.reload()" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700/50 rounded-xl text-gray-300 transition-all text-sm uppercase font-bold tracking-wider">
-                    Reboot Engine
-                </button>
+            <div class="modal-field">
+                <label>Hex Values (space-separated, e.g. <code>89 50 4E 47</code>)</label>
+                <input type="text" id="modal-hex-values" placeholder="FF D8 FF E0 00 10 4A 46" class="modal-input mono">
             </div>
-        </header>
-
-        <!-- Main Workspace Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- LEFT PANEL: INGEST, WORKSPACE & METADATA -->
-            <div class="lg:col-span-1 space-y-6">
-                
-                <!-- 1. FILE INGEST / UPLOAD BOX -->
-                <div class="glass-card rounded-2xl p-6 shadow-xl">
-                    <h2 class="text-sm font-bold text-white uppercase tracking-widest border-b border-slate-800 pb-3 mb-4 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-cyber-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                        Local Target Ingestion
-                    </h2>
-                    
-                    <div class="flex flex-col gap-4">
-                        <input type="text" id="file-path-input" placeholder="/absolute/path/to/target.img" class="w-full bg-slate-900 border border-slate-700 focus:border-cyber-primary px-3 py-2 text-sm rounded-lg text-white focus:outline-none font-mono">
-                        
-                        <div class="flex gap-2">
-                            <button id="browse-local-btn" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-gray-300 font-bold rounded-lg text-sm uppercase tracking-wider transition-colors border border-slate-700/50 flex justify-center items-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
-                                Browse Local
-                            </button>
-                            <button id="ingest-path-btn" class="flex-1 py-2 bg-cyber-primary hover:bg-cyber-primary/90 text-slate-950 font-bold rounded-lg text-sm uppercase tracking-wider transition-colors shadow-[0_0_10px_rgba(16,185,129,0.3)]">
-                                Start Ingestion
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. VIRTUAL DIRECTORY FILE EXPLORER -->
-                <div class="glass-card rounded-2xl p-6 shadow-xl">
-                    <h2 class="text-sm font-bold text-white uppercase tracking-widest border-b border-slate-800 pb-3 mb-4 flex items-center justify-between">
-                        <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-cyber-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
-                            Virtual Directory
-                        </span>
-                        <span class="text-xs text-gray-400 font-mono">/home/stegfind/workspace</span>
-                    </h2>
-                    <ul class="space-y-2 max-h-48 overflow-y-auto pr-1" id="file-list">
-                        <!-- Populated dynamically via JS -->
-                    </ul>
-                </div>
-
-                <!-- 3. SELECTED NODE DETAILS & PREVIEW -->
-                <div class="glass-card rounded-2xl p-6 shadow-xl">
-                    <h2 class="text-sm font-bold text-white uppercase tracking-widest border-b border-slate-800 pb-3 mb-4 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-cyber-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-                        Target Visual Analysis
-                    </h2>
-                    
-                    <div class="w-full h-40 bg-black/60 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden relative mb-4">
-                        <canvas id="preview-canvas" class="w-full h-full object-contain"></canvas>
-                    </div>
-
-                    <div class="space-y-2 text-sm border-t border-slate-800/60 pt-3">
-                        <div class="flex justify-between">
-                            <span class="text-gray-400">Node Name:</span>
-                            <span class="text-white font-mono font-semibold" id="detail-name">-</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-400">File Size:</span>
-                            <span class="text-white font-mono" id="detail-size">-</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-400">MIME Type:</span>
-                            <span class="text-white font-mono" id="detail-mime">-</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-gray-400">Status Check:</span>
-                            <span id="detail-status">-</span>
-                        </div>
-                        <div class="border-t border-slate-800/40 pt-2">
-                            <div class="text-gray-400 font-semibold mb-1">Diagnostic Report:</div>
-                            <div class="text-gray-300 font-mono text-sm leading-relaxed bg-slate-900/60 p-2 rounded border border-slate-800/80" id="detail-diagnostics">-</div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- RIGHT PANEL: APERI'SOLVE TOOL BOXES (SINGLE PAGE GRID) -->
-            <div class="lg:col-span-2 space-y-6">
-                
-                <!-- HEX EDITOR & REPAIR BOX (CRITICAL FOR TRIAGE) -->
-                <div class="glass-card rounded-2xl p-6 shadow-xl">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-3 mb-4">
-                        <h2 class="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-2">
-                            <svg class="w-4 h-4 text-cyber-warning animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
-                            Triage Hex Editor / Magic Signatures
-                        </h2>
-                        <div class="flex items-center gap-2" id="hex-editor-controls" style="display: none;">
-                            <select id="hex-preset-select" class="bg-slate-900 border border-slate-700 text-white text-xs rounded px-2 py-1 focus:outline-none focus:border-cyber-primary">
-                                <option value="PNG">Repair as PNG</option>
-                                <option value="JPG">Repair as JPG</option>
-                                <option value="ZIP">Repair as ZIP</option>
-                            </select>
-                            <button id="hex-patch-btn" class="px-2.5 py-1 bg-cyber-primary hover:bg-cyber-primary/90 text-slate-950 font-bold text-xs rounded uppercase tracking-wider transition-all">
-                                Apply Patch
-                            </button>
-                            <span class="text-xs text-gray-500 font-mono ml-2 hidden sm:inline-block">Dbl-click cells to write</span>
-                        </div>
-                    </div>
-                    
-                    <div class="w-full bg-slate-950/80 border border-slate-800/80 rounded-xl p-6 overflow-x-auto font-mono text-sm leading-relaxed">
-                        <pre class="hex-grid" id="hex-grid-output">
-                            <!-- Populated dynamically via JS -->
-                        </pre>
-                    </div>
-                </div>
-
-                <!-- DYNAMIC APERI'SOLVE SUITE BOXES -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    
-                    <!-- BOX 1: file -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-secondary"></span>
-                                File Signature Identifier
-                            </span>
-                            <span class="text-xs font-mono text-cyber-secondary" id="tool-file-cmd">file [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-file-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 2: exiftool -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-primary"></span>
-                                Metadata Analyzer (Exiftool)
-                            </span>
-                            <span class="text-xs font-mono text-cyber-primary" id="tool-exiftool-cmd">exiftool [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-exiftool-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 3: strings -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-accent"></span>
-                                Printable Strings Extractor
-                            </span>
-                            <span class="text-xs font-mono text-cyber-accent" id="tool-strings-cmd">strings [target] | grep flag</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-strings-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 4: zsteg -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-purple"></span>
-                                LSB Channel Decoder (zsteg)
-                            </span>
-                            <span class="text-xs font-mono text-cyber-purple" id="tool-zsteg-cmd">zsteg [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-zsteg-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 5: binwalk -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-warning"></span>
-                                Partition & Header Scanner
-                            </span>
-                            <span class="text-xs font-mono text-cyber-warning" id="tool-binwalk-cmd">binwalk [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-binwalk-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 6: foremost -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-danger"></span>
-                                Foremost File Carver
-                            </span>
-                            <span class="text-xs font-mono text-cyber-danger" id="tool-foremost-cmd">foremost [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-foremost-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                    <!-- BOX 7: steghide / stegseek (CRITICAL DUAL PASSWORD RECOVERY) -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md md:col-span-2">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-warning animate-ping"></span>
-                                Steghide & Stegseek Extraction Suite
-                            </span>
-                            <span class="text-xs font-mono text-cyber-warning" id="tool-steghide-cmd">steghide extract -sf [target]</span>
-                        </div>
-                        
-                        <div class="flex-1 flex flex-col gap-8 overflow-hidden">
-                            <!-- Password recovery interface -->
-                            <div id="steghide-unlock-container" class="hidden p-6 bg-slate-900/80 border border-slate-800 rounded-lg text-sm space-y-3.5">
-                                <div class="font-semibold text-cyber-warning flex items-center gap-1">
-                                    <svg class="w-4 h-4 text-cyber-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-                                    [!] PASSWORD PROTECTION TRIGGERED: Node is encrypted.
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <!-- Option A: Manual user prompt -->
-                                    <div class="border border-slate-800 bg-slate-950/40 p-6 rounded-lg flex flex-col gap-2">
-                                        <div class="font-bold text-white uppercase tracking-wider text-xs text-cyber-secondary border-b border-slate-800 pb-1 mb-1">Option A: Ask User Passphrase</div>
-                                        <div class="flex gap-2">
-                                            <input type="text" id="steghide-passphrase-input" placeholder="Enter passphrase..." class="flex-1 bg-slate-950 border border-slate-700 px-2 py-1 text-sm rounded text-white focus:outline-none focus:border-cyber-secondary font-mono">
-                                            <button id="steghide-submit-passphrase" class="px-3 py-1 bg-cyber-secondary hover:bg-cyber-secondary/90 text-slate-950 font-bold rounded text-sm">Unlock</button>
-                                        </div>
-                                    </div>
-                                    <!-- Option B: stegseek crack -->
-                                    <div class="border border-slate-800 bg-slate-950/40 p-6 rounded-lg flex flex-col justify-between gap-2">
-                                        <div>
-                                            <div class="font-bold text-white uppercase tracking-wider text-xs text-cyber-primary border-b border-slate-800 pb-1 mb-1">Option B: Wordlist Crack</div>
-                                            <p class="text-xs text-gray-400">Launch dictionary brute-force attack using standard 'rockyou.txt' wordlist.</p>
-                                        </div>
-                                        <button id="steghide-crack-btn" class="w-full py-1.5 bg-cyber-primary hover:bg-cyber-primary/90 text-slate-950 font-bold rounded text-sm uppercase tracking-wider">Run stegseek crack</button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Brute force cracking animation -->
-                            <div id="steghide-crack-progress-container" class="hidden p-6 bg-slate-950/90 border border-slate-900 rounded-lg text-sm space-y-2">
-                                <div class="font-mono text-cyber-warning" id="crack-title">[.] Stegseek dictionary search in progress...</div>
-                                <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-750">
-                                    <div id="crack-bar" class="bg-gradient-to-r from-cyber-primary to-cyber-secondary h-full w-0 transition-all duration-100 shadow-[0_0_8px_#10b981]"></div>
-                                </div>
-                                <div id="crack-metrics" class="font-mono text-xs text-gray-400 flex justify-between">
-                                    <span>Rate: 0 p/s</span>
-                                    <span>Tested: 0</span>
-                                </div>
-                            </div>
-
-                            <!-- Terminal output content -->
-                            <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-steghide-output">
-                                <span class="text-gray-600">Waiting for payload...</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- BOX 8: xxd -->
-                    <div class="glass-card rounded-xl p-6 flex flex-col h-[32rem] shadow-md md:col-span-2">
-                        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2 mb-3">
-                            <span class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-cyber-accent animate-pulse"></span>
-                                Hexadecimal Bitstream Dump (xxd)
-                            </span>
-                            <span class="text-xs font-mono text-cyber-accent" id="tool-xxd-cmd">xxd [target]</span>
-                        </div>
-                        <div class="flex-1 bg-slate-950/90 border border-slate-900 rounded-lg p-6 font-mono text-sm text-green-400 overflow-y-auto" id="tool-xxd-output">
-                            <span class="text-gray-600">Waiting for payload...</span>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
+            <div id="modal-byte-grid" class="modal-byte-grid"></div>
+        </div>
+        <div class="modal-footer">
+            <button id="modal-cancel-btn" class="btn-secondary">Cancel</button>
+            <button id="modal-apply-btn" class="btn-primary">Apply Patch to File</button>
         </div>
     </div>
+</div>
 
-    <!-- Notification Toast Center -->
-    <div id="toast-container" class="fixed bottom-5 right-5 flex flex-col gap-2 z-50"></div>
+<div class="app-wrapper">
 
-    <script src="/static/core_logic.js?v=11"></script>
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="brand-icon">🔍</div>
+            <div>
+                <h1 class="brand-title">Steg<span class="brand-accent">Find</span></h1>
+                <p class="brand-sub">Enterprise Digital Forensics & Steganography Dashboard</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+            <button onclick="location.reload()" class="btn-restart">⟳ Restart</button>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="main-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="left-col">
+
+            <!-- TARGET INPUT CARD -->
+            <div class="card card-blue">
+                <div class="card-header">
+                    <span class="card-icon">🎯</span>
+                    <span class="card-title">Target Ingestion</span>
+                </div>
+                <div class="card-body">
+                    <input type="text" id="file-path-input" placeholder="/absolute/path/to/target.jpg" class="path-input mono">
+                    <div class="btn-row">
+                        <button id="browse-local-btn" class="btn-secondary btn-full">Browse Files</button>
+                        <button id="ingest-path-btn" class="btn-primary btn-full">Ingest →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISUAL PREVIEW CARD -->
+            <div class="card card-purple">
+                <div class="card-header">
+                    <span class="card-icon">🖼️</span>
+                    <span class="card-title">Visual Preview</span>
+                </div>
+                <div class="preview-canvas-wrap">
+                    <canvas id="preview-canvas"></canvas>
+                </div>
+                <div class="meta-grid">
+                    <div class="meta-row"><span class="meta-label">Name</span><span class="meta-val mono" id="detail-name">—</span></div>
+                    <div class="meta-row"><span class="meta-label">Size</span><span class="meta-val mono" id="detail-size">—</span></div>
+                    <div class="meta-row"><span class="meta-label">Type</span><span class="meta-val mono" id="detail-mime">—</span></div>
+                    <div class="meta-row"><span class="meta-label">Status</span><span id="detail-status">—</span></div>
+                    <div class="meta-diag-label">Diagnostics</div>
+                    <div class="meta-diag-val mono" id="detail-diagnostics">—</div>
+                </div>
+            </div>
+
+            <!-- Hidden file list (keep DOM IDs for JS) -->
+            <div style="display:none" id="file-list"></div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+
+            <!-- HEX EDITOR CARD -->
+            <div class="card card-orange">
+                <div class="card-header card-header-split">
+                    <div>
+                        <span class="card-icon">⬡</span>
+                        <span class="card-title">Hexadecimal Signature Patching</span>
+                    </div>
+                    <div class="hex-toolbar" id="hex-editor-controls" style="display:none">
+                        <span class="hex-hint">Dbl-click = single byte · Use modal for multi-byte</span>
+                        <select id="hex-preset-select" class="hex-select mono">
+                            <option value="PNG">PNG Header</option>
+                            <option value="JPG">JPG Header</option>
+                            <option value="ZIP">ZIP Header</option>
+                        </select>
+                        <button id="hex-patch-btn" class="btn-primary btn-sm">Patch Preset</button>
+                        <button id="hex-modal-open-btn" class="btn-warning btn-sm">✏ Multi-Edit</button>
+                    </div>
+                </div>
+                <div class="hex-output-wrap">
+                    <pre class="hex-grid" id="hex-grid-output"><span class="hex-placeholder">Ingest a file to view hex stream…</span></pre>
+                </div>
+            </div>
+
+            <!-- STEGHIDE INFO BOX -->
+            <div class="tool-grid-2">
+                <div class="card card-green tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">🔒</span><span class="card-title">Steghide Info</span></div>
+                        <code class="cmd-badge" id="tool-steghide-cmd">steghide info</code>
+                    </div>
+                    <!-- Unlock panel -->
+                    <div id="steghide-unlock-container" class="unlock-panel hidden">
+                        <div class="unlock-warning">⚠ Encrypted payload detected</div>
+                        <div class="unlock-row">
+                            <input type="text" id="steghide-passphrase-input" placeholder="Enter passphrase…" class="mono unlock-input">
+                            <button id="steghide-submit-passphrase" class="btn-danger btn-sm">Decrypt</button>
+                        </div>
+                    </div>
+                    <div class="tool-output green-output mono" id="tool-steghide-output"><span class="placeholder-text">Awaiting ingestion…</span></div>
+                </div>
+
+                <!-- STEGSEEK CRACK BOX -->
+                <div class="card card-red tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">⚡</span><span class="card-title">Stegseek Dictionary Attack</span></div>
+                        <div class="hex-toolbar">
+                            <select id="stegseek-tool-select" class="hex-select mono" style="font-size: 11px; padding: 4px 8px; max-width: 90px;">
+                                <option value="stegseek">stegseek</option>
+                                <option value="steghide">steghide</option>
+                            </select>
+                            <select id="stegseek-wordlist-select" class="hex-select mono" style="font-size: 11px; padding: 4px 8px; max-width: 140px;">
+                                <option value="/usr/share/wordlists/rockyou.txt">rockyou.txt</option>
+                                <option value="rockyou.txt">local rockyou.txt</option>
+                            </select>
+                            <button id="steghide-crack-btn" class="btn-danger btn-sm">Launch Attack</button>
+                        </div>
+                    </div>
+                    <!-- Crack progress -->
+                    <div id="steghide-crack-progress-container" class="crack-progress hidden">
+                        <div class="crack-label" id="crack-title">Scanning wordlist…</div>
+                        <div class="crack-track"><div id="crack-bar" class="crack-fill"></div></div>
+                        <div id="crack-metrics" class="crack-metrics">Rate: 0 p/s · Tested: 0</div>
+                    </div>
+                    <div class="tool-output red-output mono" id="tool-stegseek-output"><span class="placeholder-text">Click "Launch Attack" after ingesting a file…</span></div>
+                </div>
+            </div>
+
+            <!-- TOOLS GRID -->
+            <div class="tools-grid">
+
+                <!-- file -->
+                <div class="card card-cyan tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">📋</span><span class="card-title">File Signature</span></div>
+                        <code class="cmd-badge" id="tool-file-cmd">file</code>
+                    </div>
+                    <div class="tool-output cyan-output mono" id="tool-file-output"></div>
+                </div>
+
+                <!-- exiftool -->
+                <div class="card card-indigo tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">🏷</span><span class="card-title">Metadata (Exiftool)</span></div>
+                        <code class="cmd-badge" id="tool-exiftool-cmd">exiftool</code>
+                    </div>
+                    <div class="tool-output indigo-output mono" id="tool-exiftool-output"></div>
+                </div>
+
+                <!-- binwalk -->
+                <div class="card card-yellow tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">🔬</span><span class="card-title">Binwalk Analysis</span></div>
+                        <code class="cmd-badge" id="tool-binwalk-cmd">binwalk</code>
+                    </div>
+                    <div class="tool-output yellow-output mono" id="tool-binwalk-output"></div>
+                    <div id="binwalk-download-list" class="download-list hidden"></div>
+                </div>
+
+                <!-- zsteg -->
+                <div class="card card-pink tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">🎨</span><span class="card-title">LSB Extractor (zsteg)</span></div>
+                        <code class="cmd-badge" id="tool-zsteg-cmd">zsteg</code>
+                    </div>
+                    <div class="tool-output pink-output mono" id="tool-zsteg-output"></div>
+                </div>
+
+                <!-- foremost -->
+                <div class="card card-teal tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">🗂</span><span class="card-title">Foremost File Carver</span></div>
+                        <code class="cmd-badge" id="tool-foremost-cmd">foremost</code>
+                    </div>
+                    <div class="tool-output teal-output mono" id="tool-foremost-output"></div>
+                    <div id="foremost-download-list" class="download-list hidden"></div>
+                </div>
+
+                <!-- strings -->
+                <div class="card card-blue tall-card">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">📝</span><span class="card-title">Strings Analysis</span></div>
+                        <code class="cmd-badge" id="tool-strings-cmd">strings</code>
+                    </div>
+                    <div class="tool-output blue-output mono" id="tool-strings-output"></div>
+                </div>
+
+                <!-- xxd — spans full width -->
+                <div class="card card-gray tall-card span-2">
+                    <div class="card-header card-header-split">
+                        <div><span class="card-icon">💾</span><span class="card-title">Hex Dump (xxd)</span></div>
+                        <code class="cmd-badge" id="tool-xxd-cmd">xxd</code>
+                    </div>
+                    <div class="tool-output gray-output mono" id="tool-xxd-output"></div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- TOAST CENTER -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="/static/core_logic.js?v=15"></script>
 </body>
 </html>
